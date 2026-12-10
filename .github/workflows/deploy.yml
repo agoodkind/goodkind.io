@@ -8,9 +8,6 @@ jobs:
     permissions:
       contents: read
       deployments: write
-    outputs:
-      deployment-url: ${{ steps.deploy.outputs.deployment-url }}
-      pages-deployment-alias-url: ${{ steps.deploy.outputs.alias }}
     steps:
       - name: Checkout repo
         uses: actions/checkout@v6
@@ -40,7 +37,6 @@ jobs:
         run: make all
 
       - name: Deploy to Cloudflare Pages
-        id: deploy
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -48,22 +44,3 @@ jobs:
           command: pages deploy dist --project-name=goodkind-io
           # Optional: Enable this if you want to have GitHub Deployments triggered
           gitHubToken: ${{ secrets.GITHUB_TOKEN }}
-
-  comment-preview-url:
-    needs: build-and-deploy
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      deployments: write
-      pull-requests: write
-    steps:
-      - name: Comment Preview URL on PR
-        uses: actions/checkout@v3
-        with:
-          repository: agoodkind/cf-preview-bot
-          ref: "fix/push-envet-errors"
-          path: cf-preview-bot
-      - uses: ./cf-preview-bot
-        with:
-          deployment_url: ${{ needs.build-and-deploy.outputs.deployment-url }}
-          branch_preview_url: ${{ needs.build-and-deploy.outputs.pages-deployment-alias-url }}
